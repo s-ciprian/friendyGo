@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FriendyGo — Găsește activități de făcut cu prietenii</title>
+<meta name="description" content="FriendyGo te ajută să descoperi activități interesante de făcut cu prietenii, în orașul tău.">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --brand: #FF69B4;        /* roz din logo */
+    --brand-dark: #E5549A;
+    --accent: #FF8C42;       /* portocaliu din logo */
+    --text: #F5F5F5;
+    --muted: #B9B9C4;
+    --bg: #0D0D10;
+    --card: #17171C;
+    --card-border: #26262E;
+  }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text); line-height: 1.6;
+    background:
+      radial-gradient(900px 500px at 85% -10%, rgba(255,105,180,.22), transparent 60%),
+      radial-gradient(800px 500px at 0% 15%, rgba(255,140,66,.14), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  a { text-decoration: none; color: inherit; }
+  ul { list-style: none; }
+
+  /* Header */
+  header { position: sticky; top: 0; z-index: 10; background: rgba(13,13,16,.85); backdrop-filter: blur(8px); box-shadow: 0 1px 14px rgba(0,0,0,.5); }
+  .nav { max-width: 1080px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 20px; }
+  .logo img { height: 46px; width: auto; display: block; }
+  .nav-links { display: flex; gap: 24px; font-weight: 500; }
+  .nav-links a:hover { color: var(--brand); }
+  .btn { display: inline-block; padding: 12px 26px; border-radius: 999px; font-weight: 600; transition: .2s; cursor: pointer; border: none; }
+  .btn-primary { background: linear-gradient(120deg, var(--brand), var(--accent)); color: #fff; box-shadow: 0 4px 20px rgba(255,105,180,.35); }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 26px rgba(255,105,180,.5); }
+  .btn-accent { background: transparent; color: var(--accent); border: 1.5px solid var(--accent); }
+  .btn-accent:hover { background: rgba(255,140,66,.12); transform: translateY(-1px); }
+  .btn-mini { padding: 8px 16px; font-size: .85rem; }
+
+  /* Butoane download — doar în header, partea de sus */
+  .nav-download { display: flex; gap: 10px; align-items: center; }
+
+  /* Hero */
+  .hero { text-align: center; padding: 100px 20px 90px; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; max-width: 800px; margin: 0 auto 18px; }
+  .hero h1 em { font-style: normal; background: linear-gradient(120deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { color: var(--muted); font-size: 1.15rem; max-width: 560px; margin: 0 auto 32px; }
+  .hero .btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+
+  /* Features */
+  .features { max-width: 1080px; margin: 0 auto; padding: 70px 20px; }
+  .section-title { text-align: center; font-size: 2rem; margin-bottom: 8px; }
+  .section-sub { text-align: center; color: var(--muted); margin-bottom: 48px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+  .card { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 28px 22px; text-align: center; transition: .2s; }
+  .card:hover { border-color: var(--brand); transform: translateY(-3px); }
+  .card .icon { font-size: 2.2rem; margin-bottom: 12px; }
+  .card h3 { margin-bottom: 8px; }
+  .card p { color: var(--muted); font-size: .95rem; }
+
+  /* How it works */
+  .how { padding: 70px 20px; background: rgba(255,255,255,.02); border-top: 1px solid var(--card-border); border-bottom: 1px solid var(--card-border); }
+  .how ol { max-width: 760px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; counter-reset: step; }
+  .step { background: var(--card); border: 1px solid var(--card-border); border-radius: 16px; padding: 26px 20px; text-align: center; }
+  .step::before { counter-increment: step; content: counter(step); display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(120deg, var(--brand), var(--accent)); color: #fff; font-weight: 700; margin-bottom: 12px; }
+  .step h3 { font-size: 1.05rem; margin-bottom: 6px; }
+  .step p { color: var(--muted); font-size: .92rem; }
+
+  /* CTA */
+  .cta { text-align: center; padding: 90px 20px; }
+  .cta h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); margin-bottom: 14px; }
+  .cta p { color: var(--muted); margin-bottom: 28px; }
+
+  footer { border-top: 1px solid var(--card-border); padding: 28px 20px; text-align: center; color: var(--muted); font-size: .9rem; }
+
+  /* Mobile menu */
+  #menuBtn { display: none; background: none; border: none; font-size: 1.6rem; color: var(--text); cursor: pointer; }
+  @media (max-width: 720px) {
+    #menuBtn { display: block; }
+    .nav-links { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--bg); flex-direction: column; padding: 18px 24px; gap: 14px; box-shadow: 0 6px 16px rgba(0,0,0,.5); }
+    .nav-links.open { display: flex; }
+  }
+  /* Planuri de preț */
+.pricing { max-width: 1080px; margin: 0 auto; padding: 70px 20px; }
+.plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; align-items: stretch; }
+.plan { background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 32px 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+.plan.popular { border: 1.5px solid var(--brand); box-shadow: 0 8px 32px rgba(255,105,180,.25); position: relative; }
+.plan.popular::before { content: "Recomandat"; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: linear-gradient(120deg, var(--brand), var(--accent)); color: #fff; font-size: .75rem; font-weight: 700; padding: 4px 14px; border-radius: 999px; }
+.plan h3 { font-size: 1.3rem; }
+.plan .price { font-size: 2rem; font-weight: 800; background: linear-gradient(120deg, var(--brand), var(--accent)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.plan ul { text-align: left; margin: 8px 0 16px; display: grid; gap: 10px; }
+.plan ul li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+.plan .btn { margin-top: auto; }
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <a class="logo" href="#"><img src="images/logo.jpg" alt="FriendyGo"></a>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#features">Funcționalități</a></li>
+      <li><a href="#how">Cum funcționează</a></li>
+      <li><a href="#pricing">Planuri de preț</a></li>
+      <li><a href="#download">Descarcă</a></li>
+    </ul>
+    <div class="nav-download">
+      <a class="btn btn-mini btn-primary" href="#">🤖 Android</a>
+      <a class="btn btn-mini btn-accent" href="#">🍎 iOS</a>
+    </div>
+    <button id="menuBtn" aria-label="Meniu">☰</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <h1>Nu mai stați acasă. Ieșiți cu <em>FriendyGo</em>.</h1>
+  <p>Descoperă în câteva secunde activități interesante de făcut cu prietenii tăi, în orașul tău — de la Escape Room la picnic în parc.</p>
+  <div class="btns">
+    <a class="btn btn-primary" href="#download">Descarcă aplicația</a>
+    <a class="btn btn-accent" href="#how">Vezi cum funcționează</a>
+  </div>
+</section>
+
+<section class="features" id="features">
+  <h2 class="section-title">De ce FriendyGo?</h2>
+  <p class="section-sub">Tot ce ai nevoie ca să transformi o seară plictisitoare într-o amintire cu prietenii.</p>
+  <div class="cards">
+    <div class="card">
+      <div class="icon">🔍</div>
+      <h3>Activități în orașul tău</h3>
+      <p>Filtrează după categorie: sport, cultură, food, distracție sau natură.</p>
+    </div>
+    <div class="card">
+      <div class="icon">👥</div>
+      <h3>Prietenii tăi, într-un loc</h3>
+      <p>Creează grupuri, votează activitatea preferată și vezi cine participă.</p>
+    </div>
+    <div class="card">
+      <div class="icon">📍</div>
+      <h3>Recomandări aproape de tine</h3>
+      <p>Îți propunem activități în funcție de locație și de vreme.</p>
+    </div>
+    <div class="card">
+      <div class="icon">✅</div>
+      <h3>Planificare simplă</h3>
+      <p>Programare, remindere și chat de grup — totul din aplicație.</p>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <h2 class="section-title">Cum funcționează</h2>
+  <p class="section-sub">Trei pași și ieșiți din casă.</p>
+  <ol>
+    <li class="step">
+      <h3>Creează un grup</h3>
+      <p>Invită prietenii cu un link.</p>
+    </li>
+    <li class="step">
+      <h3>Alegeți activitatea</h3>
+      <p>Fiecare votează, FriendyGo decide.</p>
+    </li>
+    <li class="step">
+      <h3>Ieșiți în oraș</h3>
+      <p>Distracție garantată, zero bătăi de cap.</p>
+    </li>
+  </ol>
+</section>
+<section class="pricing" id="pricing">
+  <h2 class="section-title">Alege planul tău</h2>
+  <p class="section-sub">Începe gratis, treci la premium când ești gata.</p>
+  <div class="plans">
+    <div class="plan">
+      <h3>Freemium</h3>
+      <div class="price">Gratis</div>
+      <ul>
+        <li>Acces la toate funcționalitățile de bază</li>
+        <li>Conține reclame</li>
+      </ul>
+      <a class="btn btn-accent" href="#download">Începe gratis</a>
+    </div>
+    <div class="plan popular">
+      <h3>Premium</h3>
+      <div class="price">Premium</div>
+      <ul>
+        <li>Tot ce include Freemium</li>
+        <li>Fără reclame</li>
+      </ul>
+      <a class="btn btn-primary" href="#download">Alege Premium</a>
+    </div>
+    <div class="plan">
+      <h3>Ultra</h3>
+      <div class="price">Ultra</div>
+      <ul>
+        <li>Tot ce include Premium</li>
+        <li>Fără reclame</li>
+        <li>Reduceri exclusive la activități</li>
+      </ul>
+      <a class="btn btn-accent" href="#download">Alege Ultra</a>
+    </div>
+  </div>
+</section>
+<section class="cta" id="download">
+  <h2>Gata de ieșit în oraș?</h2>
+  <p>Descarcă FriendyGo gratuit și începe prima ta aventură chiar astăzi.</p>
+  <a class="btn btn-primary" href="#">📱 Descarcă acum</a>
+</section>
+
+<footer>
+  <p>© 2026 FriendyGo. Toate drepturile rezervate.</p>
+</footer>
+
+<script>
+  // Meniu mobil: arată/ascunde navigația pe telefoane
+  const menuBtn = document.getElementById('menuBtn');
+  const navLinks = document.getElementById('navLinks');
+  menuBtn.addEventListener('click', () => navLinks.classList.toggle('open'));
+  navLinks.querySelectorAll('a').forEach(a =>
+    a.addEventListener('click', () => navLinks.classList.remove('open'))
+  );
+</script>
+
+</body>
+</html>
